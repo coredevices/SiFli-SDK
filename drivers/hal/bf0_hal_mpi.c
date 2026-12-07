@@ -96,8 +96,11 @@ __HAL_ROM_USED HAL_StatusTypeDef HAL_FLASH_PreInit(FLASH_HandleTypeDef *hflash)
         //HAL_Delay_us(30);
         if (hflash->size > NOR_FLASH_MAX_3B_SIZE)
         {
-            // enter 4 byte address mode
-            HAL_FLASH_ISSUE_CMD(hflash, SPI_FLASH_CMD_EN4BM, 0);
+            // enter 4 byte address mode, unless 4 byte address commands are used
+            if (hflash->ctable->cmd_cfg[SPI_FLASH_CMD_EN4BM].cmd != 0)
+                HAL_FLASH_ISSUE_CMD(hflash, SPI_FLASH_CMD_EN4BM, 0);
+            else
+                HAL_FLASH_ISSUE_CMD(hflash, SPI_FLASH_CMD_ET4BM, 0);
 
             if (hflash->Mode == HAL_FLASH_NOR_MODE)
             {
